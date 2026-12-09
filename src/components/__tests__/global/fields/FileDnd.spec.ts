@@ -83,3 +83,48 @@ describe('FileDnd.vue', () => {
     expect(emitted['update:modelValue'].at(-1)?.[0]).toEqual([file1])
   })
 })
+
+describe('FileDnd (more cases)', () => {
+  const drop = (wrapper: ReturnType<typeof mount>, files: File[]) =>
+    wrapper.find('.revuekitz-file-drop-area').trigger('drop', { dataTransfer: { files } })
+
+  it('filters files by an exact MIME type', async () => {
+    const pdf = new File(['a'], 'a.pdf', { type: 'application/pdf' })
+    const txt = new File(['b'], 'b.txt', { type: 'text/plain' })
+    const wrapper = mount(FileDnd, { props: { modelValue: [], accept: 'text/plain' } })
+
+    await drop(wrapper, [pdf, txt])
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([txt])
+  })
+
+  it('ignores drops and dragover when disabled', async () => {
+    const file = new File(['a'], 'a.txt', { type: 'text/plain' })
+    const wrapper = mount(FileDnd, { props: { modelValue: [], isDisabled: true } })
+    const dropArea = wrapper.find('.revuekitz-file-drop-area')
+
+    await dropArea.trigger('dragover')
+    expect(dropArea.classes()).not.toContain('dragover')
+
+    await drop(wrapper, [file])
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([])
+  })
+
+  it('treats a drop without dataTransfer as no files', async () => {
+    const wrapper = mount(FileDnd, { props: { modelValue: [] } })
+
+    await wrapper.find('.revuekitz-file-drop-area').trigger('drop')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([])
+  })
+
+  it('emits the files selected with the file field', async () => {
+    const file = new File(['a'], 'a.txt', { type: 'text/plain' })
+    const wrapper = mount(FileDnd, { props: { modelValue: [] } })
+
+    wrapper.findComponent({ name: 'FileField' }).vm.$emit('update:modelValue', [file])
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual([file])
+  })
+})

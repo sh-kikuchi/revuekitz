@@ -55,3 +55,14 @@ describe('RangeField', () => {
     expect(wrapper.emitted('update:modelValue')).toBeFalsy()
   })
 })
+
+describe('RangeField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(RangeField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-range-field').exists()).toBe(false)
+  })
+})

@@ -1,6 +1,6 @@
 {
   "name": "revuekitz",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "description": "UI component library for Vue.js. I collected atomic and molecular level components based on atomic design.",
   "keywords": [
     "revuekitz",
@@ -48,6 +48,7 @@
     "test:unit": "vp test",
     "test:unit:watch": "vp test --watch",
     "test:unit:ui": "vp test --ui",
+    "test:coverage": "vp test --run --coverage --pool=vmThreads",
     "lint": "vp lint",
     "format": "vp fmt src/"
   },
@@ -62,6 +63,7 @@
     "@types/jsdom": "^21.1.7",
     "@types/node": "^22.0.0",
     "@vitejs/plugin-vue": "^6.0.10",
+    "@vitest/coverage-v8": "5.0.5",
     "@vue/test-utils": "^2.4.11",
     "@vue/tsconfig": "^0.9.1",
     "jsdom": "^27.0.1",

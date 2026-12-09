@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { PropType } from 'vue'
 
 // props
 const props = defineProps({
@@ -23,8 +24,9 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  // '' means "empty" (nothing entered yet)
   modelValue: {
-    type: Number,
+    type: [Number, String] as PropType<number | ''>,
     default: 0
   },
   min: {
@@ -57,11 +59,14 @@ const bindingClass = computed(() => {
 })
 
 //emit
-const emit = defineEmits(['update:modelValue'])
-const updateValue = (event: Event) => {
-  const targetValue = (event.target as HTMLInputElement).value
-  emit('update:modelValue', targetValue)
-}
+const emit = defineEmits<{ 'update:modelValue': [value: number | ''] }>()
+
+// v-model on the native input updates while typing, and keeps partial input such as "1." or "-"
+// (with type="number", Vue converts the value to a number, and leaves '' as is)
+const inputValue = computed<number | ''>({
+  get: () => props.modelValue,
+  set: (value) => emit('update:modelValue', value === '' ? '' : Number(value))
+})
 </script>
 <template>
   <input
@@ -70,13 +75,12 @@ const updateValue = (event: Event) => {
     :class="bindingClass"
     :style="props.style"
     :name="props.name"
-    :value="props.modelValue"
+    v-model="inputValue"
     :min="props.min"
     :max="props.max"
     :readonly="props.isReadonly"
     :disabled="props.isDisabled"
     :required="props.isRequired"
-    @change="updateValue"
   />
 </template>
 <style scoped>

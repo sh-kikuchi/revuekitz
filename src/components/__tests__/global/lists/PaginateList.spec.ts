@@ -97,9 +97,41 @@ describe('PaginateList.vue', () => {
       }
     })
 
+    // 10 items / 3 steps = 4 pages
     await wrapper.find('#next').trigger('click') // Move to page 2
     await wrapper.find('#next').trigger('click') // Move to page 3
+    await wrapper.find('#next').trigger('click') // Move to page 4 (last page)
     await wrapper.find('#next').trigger('click') // Should not change the page
     expect(wrapper.find('.revuekitz-paginate-list-current-position').text()).toBe('4')
+  })
+})
+
+describe('PaginateList (more cases)', () => {
+  const items = Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }))
+
+  it('jumps to the clicked page number', async () => {
+    const wrapper = mount(PaginateList, { props: { items, steps: 3 } })
+    await nextTick()
+
+    // li: [prev, 1, 2, 3, 4, next]
+    await wrapper.findAll('li')[3].trigger('click')
+
+    expect(wrapper.emitted('handleAction')?.at(-1)?.[0]).toEqual(items.slice(6, 9))
+    expect(wrapper.findAll('li')[3].classes()).toContain('revuekitz-paginate-list-current-position')
+  })
+
+  it('emits nothing when there are no items', async () => {
+    const wrapper = mount(PaginateList, { props: { items: [], steps: 3 } })
+    await nextTick()
+
+    expect(wrapper.findAll('li')).toHaveLength(2) // prev + next only
+    expect(wrapper.emitted('handleAction')).toBeUndefined()
+  })
+
+  it('emits nothing when steps is invalid', async () => {
+    const wrapper = mount(PaginateList, { props: { items, steps: -1 } })
+    await nextTick()
+
+    expect(wrapper.emitted('handleAction')).toBeUndefined()
   })
 })

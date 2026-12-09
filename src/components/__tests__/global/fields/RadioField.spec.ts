@@ -144,3 +144,36 @@ describe('RadioField', () => {
     })
   })
 })
+
+describe('RadioField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(RadioField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-radio-field').exists()).toBe(false)
+  })
+})
+
+describe('RadioField (readonly)', () => {
+  it('prevents clicking when readonly', async () => {
+    const wrapper = mount(RadioField, {
+      props: { items: ['A', 'B'], modelValue: 'A', isReadonly: true }
+    })
+
+    const event = new MouseEvent('click', { cancelable: true })
+    wrapper.findAll('input')[1].element.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('does not prevent clicking when not readonly', async () => {
+    const wrapper = mount(RadioField, { props: { items: ['A', 'B'], modelValue: 'A' } })
+
+    const event = new MouseEvent('click', { cancelable: true })
+    wrapper.findAll('input')[1].element.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+  })
+})

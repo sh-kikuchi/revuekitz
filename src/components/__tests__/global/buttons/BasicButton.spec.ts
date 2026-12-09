@@ -53,3 +53,14 @@ describe('BasicButton.vue', () => {
     expect(button.attributes('disabled')).toBe('')
   })
 })
+
+describe('BasicButton (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(BasicButton, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-basic-button').exists()).toBe(false)
+  })
+})

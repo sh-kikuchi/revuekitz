@@ -56,7 +56,7 @@ const bindingClass = computed(() => {
 // emit
 const emit = defineEmits<{ (e: 'update:modelValue', files: File[]): void }>()
 
-// ファイル選択時
+// when files are selected
 const getFileData = () => {
   if (preview.value && preview.value.files && preview.value.files.length > 0) {
     const files = Array.from(preview.value.files)

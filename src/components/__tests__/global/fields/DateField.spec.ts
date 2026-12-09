@@ -52,3 +52,24 @@ describe('DateField.vue', () => {
     expect(wrapper.attributes('disabled')).toBeDefined()
   })
 })
+
+describe('DateField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(DateField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-date-field').exists()).toBe(false)
+  })
+})
+
+describe('DateField (props update)', () => {
+  it('shows the new value when modelValue changes', async () => {
+    const wrapper = mount(DateField, { props: { modelValue: '2024-01-01' } })
+
+    await wrapper.setProps({ modelValue: '2025-12-31' })
+
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('2025-12-31')
+  })
+})

@@ -14,3 +14,14 @@ describe('ColorField', () => {
     expect(wrapper.emitted('update:modelValue')?.at(0)?.at(0)).toBe('#ff0000')
   })
 })
+
+describe('ColorField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(ColorField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-color-field').exists()).toBe(false)
+  })
+})

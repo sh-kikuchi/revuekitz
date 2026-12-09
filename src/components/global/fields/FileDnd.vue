@@ -3,7 +3,6 @@ import { ref, watch } from 'vue'
 import FileField from './FileField.vue'
 
 const dropAreaRef = ref<HTMLDivElement | null>(null)
-const fileInputRef = ref<HTMLInputElement | null>(null)
 const fileList = ref<File[]>([])
 
 // v-model props
@@ -49,7 +48,6 @@ const handleDrop = (e: DragEvent) => {
   files = files.filter((file) => checkAccept(file, props.accept))
 
   fileList.value = files
-  if (fileInputRef.value) fileInputRef.value.value = ''
 }
 
 // --- accept check helper ---

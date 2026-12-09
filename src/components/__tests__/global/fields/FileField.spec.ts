@@ -42,3 +42,24 @@ describe('FileField.vue', () => {
     }
   })
 })
+
+describe('FileField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(FileField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-file-field').exists()).toBe(false)
+  })
+})
+
+describe('FileField (no file)', () => {
+  it('does not emit when no file is selected', async () => {
+    const wrapper = mount(FileField)
+
+    await wrapper.find('input[type="file"]').trigger('change')
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+})

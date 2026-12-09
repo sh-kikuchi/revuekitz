@@ -53,4 +53,37 @@ describe('NumberField', () => {
     // Verify that the value is updated correctly
     expect(wrapper.find('input').element.value).toBe('20')
   })
+
+  it('emits a number, not a string', async () => {
+    const wrapper = mount(NumberField, { props: { modelValue: 0 } })
+
+    await wrapper.find('input').setValue('42')
+
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([42])
+  })
+
+  it('accepts an empty string as modelValue', () => {
+    const wrapper = mount(NumberField, { props: { modelValue: '' } })
+
+    expect(wrapper.find('input').element.value).toBe('')
+  })
+
+  it('emits an empty string when the field is cleared', async () => {
+    const wrapper = mount(NumberField, { props: { modelValue: 5 } })
+
+    await wrapper.find('input').setValue('')
+
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([''])
+  })
+})
+
+describe('NumberField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(NumberField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-number-field').exists()).toBe(false)
+  })
 })

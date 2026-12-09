@@ -45,3 +45,16 @@ describe('ToggleSwitch.vue', () => {
     expect(wrapper.classes()).toContain('large')
   })
 })
+
+describe('ToggleSwitch (readonly)', () => {
+  it('keeps the current state and does not emit when readonly', async () => {
+    const wrapper = mount(ToggleSwitch, { props: { modelValue: false, isReadonly: true } })
+
+    const input = wrapper.find('input')
+    ;(input.element as HTMLInputElement).checked = true
+    await input.trigger('change')
+
+    expect((input.element as HTMLInputElement).checked).toBe(false)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+})

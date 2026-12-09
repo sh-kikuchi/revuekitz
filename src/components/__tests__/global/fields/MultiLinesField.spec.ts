@@ -50,5 +50,56 @@ describe('MultiLineField', () => {
     expect(wrapper.find('textarea[disabled]').exists()).toBe(true)
   })
 
+  it('passes extra attributes to the textarea, not the wrapper', () => {
+    const wrapper = mount(MultiLineField, {
+      attrs: { 'aria-label': 'Memo', 'data-test': 'memo' }
+    })
+
+    const textarea = wrapper.find('textarea')
+    expect(textarea.attributes('aria-label')).toBe('Memo')
+    expect(textarea.attributes('data-test')).toBe('memo')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
+  })
+
   // Add more test cases as needed
+})
+
+describe('MultiLineField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(MultiLineField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-multi-line-field').exists()).toBe(false)
+  })
+})
+
+describe('MultiLineField (resize and counter)', () => {
+  it('applies the resize style', () => {
+    const wrapper = mount(MultiLineField, { props: { resize: 'none' } })
+
+    expect(wrapper.find('textarea').attributes('style')).toContain('resize: none')
+  })
+
+  it('marks the counter as under the limit', () => {
+    const wrapper = mount(MultiLineField, {
+      props: { modelValue: 'ab', minlength: 5, maxlength: 10 }
+    })
+
+    const counter = wrapper.find('.revuekitz-multi-line-field-counter')
+    expect(counter.text()).toBe('2 / 10')
+    expect(counter.classes()).toContain('is-under-limit')
+    expect(counter.classes()).not.toContain('is-over-limit')
+  })
+
+  it('marks the counter as over the limit', () => {
+    const wrapper = mount(MultiLineField, {
+      props: { modelValue: 'abcde', maxlength: 5 }
+    })
+
+    const counter = wrapper.find('.revuekitz-multi-line-field-counter')
+    expect(counter.classes()).toContain('is-over-limit')
+    expect(counter.classes()).not.toContain('is-under-limit')
+  })
 })

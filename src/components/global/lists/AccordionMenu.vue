@@ -33,11 +33,11 @@ const props = defineProps({
     // eslint-disable-next-line vue/require-valid-default-prop
     default: [
       {
-        title: 'リスト1',
+        title: 'List 1',
         items: ['aaa', 'bbb', 'ccc']
       },
       {
-        title: 'リスト2',
+        title: 'List 2',
         items: ['aaa', 'bbb', 'ccc']
       }
     ]

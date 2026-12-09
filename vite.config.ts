@@ -23,6 +23,14 @@ export default defineConfig({
     setupFiles: ['./src/components/__tests__/setup.ts'],
     alias: {
       '@': '/src'
+    },
+    // run with `npm run test:coverage` (text table in the terminal + HTML report in ./coverage)
+    coverage: {
+      provider: 'v8',
+      include: ['src/components/global/**/*.vue'],
+      reporter: ['text', 'html'],
+      // fail `npm run test:coverage` when any coverage drops below 100%
+      thresholds: { lines: 100, statements: 100, branches: 100, functions: 100 }
     }
   },
   fmt: {

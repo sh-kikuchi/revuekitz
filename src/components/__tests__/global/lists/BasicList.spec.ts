@@ -41,3 +41,14 @@ describe('BasicList.vue', () => {
     expect(items.length).toBe(2)
   })
 })
+
+describe('BasicList (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = shallowMount(BasicList, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-basic-list').exists()).toBe(false)
+  })
+})

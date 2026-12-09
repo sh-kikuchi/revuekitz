@@ -35,7 +35,7 @@ const getColClass = computed(() => {
 <style scoped>
 /* sm */
 @media screen and (max-width: 767px) {
-  /* 480~767pxが適用範囲 */
+  /* applies to widths up to 767px */
   .col-sm-2 {
     grid-column: span 2;
   }
@@ -73,7 +73,7 @@ const getColClass = computed(() => {
 
 /* md */
 @media screen and (min-width: 768px) and (max-width: 1199px) {
-  /* 768~1199pxが適用範囲 */
+  /* applies to widths from 768px to 1199px */
   .col-2 {
     grid-column: span 2;
   }
@@ -111,7 +111,7 @@ const getColClass = computed(() => {
 
 /* lg */
 @media screen and (min-width: 1200px) {
-  /* 1200px以上が適用範囲 */
+  /* applies to widths of 1200px and above */
   .col-lg-2 {
     grid-column: span 2;
   }

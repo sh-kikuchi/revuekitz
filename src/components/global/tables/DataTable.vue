@@ -221,7 +221,6 @@ const getDispItems = (dispArray: []) => {
         <tr v-for="(obj, index) in searchItems" :key="index">
           <td v-if="props.selectable">
             <CheckBoxField
-              v-if="props.selectable"
               :checked="state.allSelected || state.selectedItems.includes(obj)"
               @change="toggleItemSelection(obj, ($event.target as HTMLInputElement).checked)"
             />

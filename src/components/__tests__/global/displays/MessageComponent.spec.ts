@@ -44,3 +44,15 @@ describe('CustomMessage', () => {
     vi.useRealTimers()
   })
 })
+
+describe('CustomMessage (cleanup)', () => {
+  it('clears the timer when unmounted', () => {
+    vi.useFakeTimers()
+    const wrapper = mount(CustomMessage, { props: { message: 'bye', duration: 1000 } })
+
+    expect(vi.getTimerCount()).toBe(1)
+    wrapper.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+  })
+})

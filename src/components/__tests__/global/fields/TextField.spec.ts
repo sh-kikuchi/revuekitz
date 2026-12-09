@@ -42,3 +42,14 @@ describe('TextField', () => {
     }
   })
 })
+
+describe('TextField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(TextField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-text-field').exists()).toBe(false)
+  })
+})
