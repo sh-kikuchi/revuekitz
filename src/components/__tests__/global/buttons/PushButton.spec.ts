@@ -54,3 +54,14 @@ describe('PushButton.vue', () => {
     expect(button.attributes('disabled')).toBe('')
   })
 })
+
+describe('PushButton (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(PushButton, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-push-button').exists()).toBe(false)
+  })
+})

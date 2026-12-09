@@ -32,3 +32,44 @@ describe('MoneyField', () => {
 
   // Additional test cases can be added here
 })
+
+describe('MoneyField (more cases)', () => {
+  const change = async (wrapper: ReturnType<typeof mount>, value: string) => {
+    const input = wrapper.find('input')
+    ;(input.element as HTMLInputElement).value = value
+    await input.trigger('change')
+  }
+
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(MoneyField, { props: { class: 'reset-class', styleReset: true } })
+
+    expect(wrapper.find('input').classes()).toEqual(['reset-class'])
+  })
+
+  it('shows an error and clears the value when it is below min', async () => {
+    const wrapper = mount(MoneyField, { props: { min: 100 } })
+
+    await change(wrapper, '50')
+
+    expect(wrapper.find('.error-message').text()).toBe('Value should be greater than or equal to 100')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([''])
+  })
+
+  it('shows an error and clears the value when it is above max', async () => {
+    const wrapper = mount(MoneyField, { props: { max: 100 } })
+
+    await change(wrapper, '1,000')
+
+    expect(wrapper.find('.error-message').text()).toBe('Value should be less than or equal to 100')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([''])
+  })
+
+  it('emits an empty value for text that is not a number', async () => {
+    const wrapper = mount(MoneyField)
+
+    await change(wrapper, 'abc')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([''])
+    expect(wrapper.find('.error-message').exists()).toBe(false)
+  })
+})

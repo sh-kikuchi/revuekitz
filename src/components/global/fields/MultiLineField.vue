@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+
+// pass extra attributes (aria-label, placeholder, data-*, ...) to the textarea, not the wrapper div
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   id: {
     type: String,
@@ -86,6 +90,7 @@ const updateValue = (event: Event) => {
 <template>
   <div class="revuekitz-multi-line-field-wrapper">
     <textarea
+      v-bind="$attrs"
       :id="props.id"
       :class="bindingClass"
       :name="props.name"

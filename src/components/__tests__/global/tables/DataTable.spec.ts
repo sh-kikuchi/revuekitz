@@ -44,3 +44,116 @@ describe('DataTable.vue', () => {
     expect(cells.map((c) => c.text())).toEqual(['', '', ''])
   })
 })
+
+describe('DataTable.vue (sort and selection)', () => {
+  const items = [
+    { name: 'b', no: 2 },
+    { name: 'a', no: 1 },
+    { name: 'c', no: 3 }
+  ]
+  const mountSelectable = async (props: Record<string, unknown> = {}) => {
+    const wrapper = mount(DataTable, {
+      props: { items: items.map((i) => ({ ...i })), headers: ['name', 'no'], steps: 10, ...props }
+    })
+    await nextTick()
+    return wrapper
+  }
+  const names = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[1]!.text())
+
+  it('sorts a column and toggles the order', async () => {
+    const wrapper = await mountSelectable({ sortType: 'desc' })
+    const sortButton = wrapper.findAll('.sort-btn')[0]!
+
+    await sortButton.trigger('click')
+    expect(names(wrapper)).toEqual(['a', 'b', 'c'])
+
+    await sortButton.trigger('click')
+    expect(names(wrapper)).toEqual(['c', 'b', 'a'])
+  })
+
+  it('selects and unselects a row', async () => {
+    const wrapper = await mountSelectable()
+    const rowCheckbox = wrapper.findAll('tbody input[type="checkbox"]')[0]!
+
+    await rowCheckbox.setValue(true)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toHaveLength(1)
+
+    await rowCheckbox.setValue(false)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toHaveLength(0)
+  })
+
+  it('selects and unselects all rows', async () => {
+    const wrapper = await mountSelectable()
+    const allCheckbox = wrapper.find('thead input[type="checkbox"]')
+
+    await allCheckbox.setValue(true)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toHaveLength(3)
+
+    await allCheckbox.setValue(false)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toHaveLength(0)
+  })
+
+  it('renders column widths with colgroup', async () => {
+    const wrapper = await mountSelectable({ columnWidths: ['100px', '50px'] })
+
+    const cols = wrapper.findAll('colgroup col')
+    // the checkbox column (40px) is added first
+    expect(cols.map((c) => c.attributes('style'))).toEqual([
+      'width: 40px;',
+      'width: 100px;',
+      'width: 50px;'
+    ])
+  })
+
+  it('sorts in descending order on the first click when sortType is asc', async () => {
+    const wrapper = await mountSelectable({ sortType: 'asc' })
+
+    await wrapper.findAll('.sort-btn')[0]!.trigger('click')
+
+    expect(names(wrapper)).toEqual(['c', 'b', 'a'])
+  })
+
+  it('sorts a header that was added after mount', async () => {
+    const wrapper = await mountSelectable({ sortType: 'desc', headers: ['name'] })
+    await wrapper.setProps({ headers: ['no', 'name'] })
+
+    // "no" has no saved sort order, so it starts from sortType (desc) and sorts ascending
+    await wrapper.findAll('.sort-btn')[0]!.trigger('click')
+
+    expect(names(wrapper)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('finds boolean values by search', async () => {
+    const wrapper = mount(DataTable, {
+      props: {
+        items: [
+          { name: 'x', done: true },
+          { name: 'y', done: false }
+        ],
+        headers: ['name', 'done'],
+        steps: 10,
+        selectable: false
+      }
+    })
+    await nextTick()
+
+    await wrapper.find('.revuekitz-data-table-textfield-area input').setValue('true')
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+  })
+
+  it('hides the search field when searchMode is false', async () => {
+    const wrapper = await mountSelectable({ searchMode: false })
+
+    expect(wrapper.find('.revuekitz-data-table-textfield-area').exists()).toBe(false)
+  })
+
+  it('applies tableWidth', async () => {
+    const wrapper = await mountSelectable({ tableWidth: '100%' })
+
+    const table = wrapper.find('table')
+    expect(table.attributes('style')).toBe('width: 100%;')
+    expect(table.classes()).not.toContain('default-width')
+  })
+})

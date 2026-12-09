@@ -56,3 +56,14 @@ describe('LinkButton.vue', () => {
     expect(button.attributes('disabled')).toBe('')
   })
 })
+
+describe('LinkButton (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(LinkButton, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-button').exists()).toBe(false)
+  })
+})

@@ -1,306 +1,353 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { mdiInformationOutline } from '@mdi/js'
-import { mdiAccount } from '@mdi/js'
+import { ref } from "vue";
+import { mdiInformationOutline } from "@mdi/js";
+import { mdiAccount } from "@mdi/js";
 
 //buttons(3)
-import BasicButton from './components/global/buttons/BasicButton.vue'
-import LinkButton from './components/global/buttons/LinkButton.vue'
-import PushButton from './components/global/buttons/PushButton.vue'
+import BasicButton from "./components/global/buttons/BasicButton.vue";
+import LinkButton from "./components/global/buttons/LinkButton.vue";
+import PushButton from "./components/global/buttons/PushButton.vue";
 
-// displays (7)
-import CardFlame from './components/global/displays/CardFlame.vue'
-import ChipText from './components/global/displays/ChipText.vue'
-import CustomMessage from './components/global/displays/CustomMessage.vue'
-import LoadingLoader from './components/global/displays/LoadingLoader.vue'
-import ModalDialog from './components/global/displays/ModalDialog.vue'
-import PageTitle from './components/global/displays/PageTitle.vue'
-import TabPanel from './components/global/displays/TabPanel.vue'
-import ToolTip from './components/global/displays/ToolTip.vue'
+// displays (9)
+import CardFlame from "./components/global/displays/CardFlame.vue";
+import ChipText from "./components/global/displays/ChipText.vue";
+import CodeSnippet from "./components/global/displays/CodeSnippet.vue";
+import CustomMessage from "./components/global/displays/CustomMessage.vue";
+import LoadingLoader from "./components/global/displays/LoadingLoader.vue";
+import ModalDialog from "./components/global/displays/ModalDialog.vue";
+import PageTitle from "./components/global/displays/PageTitle.vue";
+import TabPanel from "./components/global/displays/TabPanel.vue";
+import ToolTip from "./components/global/displays/ToolTip.vue";
 
 //fields(12)
-import CheckBoxField from './components/global/fields/CheckBoxField.vue'
-import ColorField from './components/global/fields/ColorField.vue'
-import DateField from './components/global/fields/DateField.vue'
-import FileField from './components/global/fields/FileField.vue'
-import FileDnd from './components/global/fields/FileDnd.vue'
-import MoneyField from './components/global/fields/MoneyField.vue'
-import NumberField from './components/global/fields/NumberField.vue'
-import RadioField from './components/global/fields/RadioField.vue'
-import RangeField from './components/global/fields/RangeField.vue'
-import SelectField from './components/global/fields/SelectField.vue'
-import TextField from './components/global/fields/TextField.vue'
-import MultiLineField from './components/global/fields/MultiLineField.vue'
-import ToggleSwitch from './components/global/fields/ToggleSwitch.vue'
+import CheckBoxField from "./components/global/fields/CheckBoxField.vue";
+import ColorField from "./components/global/fields/ColorField.vue";
+import DateField from "./components/global/fields/DateField.vue";
+import FileField from "./components/global/fields/FileField.vue";
+import FileDnd from "./components/global/fields/FileDnd.vue";
+import MoneyField from "./components/global/fields/MoneyField.vue";
+import NumberField from "./components/global/fields/NumberField.vue";
+import RadioField from "./components/global/fields/RadioField.vue";
+import RangeField from "./components/global/fields/RangeField.vue";
+import SelectField from "./components/global/fields/SelectField.vue";
+import TextField from "./components/global/fields/TextField.vue";
+import MultiLineField from "./components/global/fields/MultiLineField.vue";
+import ToggleSwitch from "./components/global/fields/ToggleSwitch.vue";
 
 //icons (2)
-import ImgIcon from './components/global/icons/ImgIcon.vue'
-import SvgIcon from './components/global/icons/SvgIcon.vue'
+import ImgIcon from "./components/global/icons/ImgIcon.vue";
+import SvgIcon from "./components/global/icons/SvgIcon.vue";
 
 //layouts(7)
-import GridColumn from './components/global/layouts/GridColumn.vue'
-import GridRow from './components/global/layouts/GridRow.vue'
-import LayoutFooter from './components/global/layouts/LayoutFooter.vue'
-import LayoutHeader from './components/global/layouts/LayoutHeader.vue'
-import LayoutWrapper from './components/global/layouts/LayoutWrapper.vue'
-import NavBar from './components/global/layouts/NavBar.vue'
-import NavBarItem from './components/global/layouts/NavBarItem.vue'
+import GridColumn from "./components/global/layouts/GridColumn.vue";
+import GridRow from "./components/global/layouts/GridRow.vue";
+import LayoutFooter from "./components/global/layouts/LayoutFooter.vue";
+import LayoutHeader from "./components/global/layouts/LayoutHeader.vue";
+import LayoutWrapper from "./components/global/layouts/LayoutWrapper.vue";
+import NavBar from "./components/global/layouts/NavBar.vue";
+import NavBarItem from "./components/global/layouts/NavBarItem.vue";
 
 //lists(5)
-import AccordionMenu from './components/global/lists/AccordionMenu.vue'
-import BasicList from './components/global/lists/BasicList.vue'
-import BreadcrumbList from './components/global/lists/BreadcrumbList.vue'
-import PaginateList from './components/global/lists/PaginateList.vue'
-import TreeList from './components/global/lists/TreeList.vue'
+import AccordionMenu from "./components/global/lists/AccordionMenu.vue";
+import BasicList from "./components/global/lists/BasicList.vue";
+import BreadcrumbList from "./components/global/lists/BreadcrumbList.vue";
+import PaginateList from "./components/global/lists/PaginateList.vue";
+import TreeList from "./components/global/lists/TreeList.vue";
 
-// tables(1)
-import DataTable from './components/global/tables/DataTable.vue'
-import ToDoList from './components/global/lists/ToDoList.vue'
+// tables(2)
+import DataTable from "./components/global/tables/DataTable.vue";
+import EditableTable from "./components/global/tables/EditableTable.vue";
+import type { Column, Row } from "./components/global/tables/EditableTable.vue";
+import ToDoList from "./components/global/lists/ToDoList.vue";
 
 // calendar(1)
-import EventCalendar from './components/global/calendars/EventCalendar.vue'
+import EventCalendar from "./components/global/calendars/EventCalendar.vue";
 
 interface Item {
-  id: string
-  title: string
-  value: number
-  href?: string
+  id: string;
+  title: string;
+  value: number;
+  href?: string;
 }
 
+/*======CodeSnippet:start=====*/
+const codeSnippetMessage = ref("");
+const onCodeCopied = (value: string) => {
+  // include the time so the message changes even when the same code is copied again
+  codeSnippetMessage.value = `Copied at ${new Date().toLocaleTimeString()}: ${value}`;
+};
+const onCodeCopyError = () => {
+  codeSnippetMessage.value = `Copy failed at ${new Date().toLocaleTimeString()}`;
+};
+const codeSnippetCss = `.box {
+  display: flex;
+  gap: 8px;
+}`;
+const codeSnippetLongText = "wrap: ".concat(
+  "long-text-without-spaces-".repeat(12),
+);
+/*======CodeSnippet:end=====*/
+
+/*======LoadingLoader:start=====*/
+const isLoading = ref(false);
+const startLoading = () => {
+  isLoading.value = true;
+  setTimeout(() => (isLoading.value = false), 2000);
+};
+const isDelayedLoading = ref(false);
+const startDelayedLoading = (ms: number) => {
+  isDelayedLoading.value = true;
+  setTimeout(() => (isDelayedLoading.value = false), ms);
+};
+/*======LoadingLoader:end=====*/
+
 /*======Fields:start=====*/
-const text = ref('text')
-const text2 = ref('text2')
-const numberValue = ref(100)
-const moneyValue = ref(50)
-const checkedItem = ref('')
-const checkBoxChecked = ref(true)
-const radioCheckedItem = ref('Option 1')
-const rangeValue = ref(123)
-const radioItems = ref(['Option 1', 'Option 2', 'Option 3'])
-const radioPlan = ref('pro')
+const text = ref("text");
+const text2 = ref("text2");
+const numberValue = ref(100);
+const moneyValue = ref(50);
+const checkedItem = ref("");
+const checkBoxChecked = ref(true);
+const radioCheckedItem = ref("Option 1");
+const rangeValue = ref(123);
+const radioItems = ref(["Option 1", "Option 2", "Option 3"]);
+const radioPlan = ref("pro");
 const radioPlanItems = [
-  { text: 'Free plan', value: 'free' },
-  { text: 'Pro plan', value: 'pro' },
-  { text: 'Enterprise plan', value: 'enterprise' }
-]
-const selectedItem = ref('C3')
+  { text: "Free plan", value: "free" },
+  { text: "Pro plan", value: "pro" },
+  { text: "Enterprise plan", value: "enterprise" },
+];
+const selectedItem = ref("C3");
 const optionItems = [
-  { text: 'Option 1', value: 'A1' },
-  { text: 'Option 2', value: 'B2' },
-  { text: 'Option 3', value: 'C3' }
-]
-const fileData = ref<File[]>([])
-const selectedFiles = ref<File[]>([])
-const selectedColor = ref('#444')
-const dateValue = ref('2024-04-03')
-const toggleSwitchChecked = ref(false)
-const longTextValue = ref('long text \n test')
+  { text: "Option 1", value: "A1" },
+  { text: "Option 2", value: "B2" },
+  { text: "Option 3", value: "C3" },
+];
+const fileData = ref<File[]>([]);
+const selectedFiles = ref<File[]>([]);
+const selectedColor = ref("#444");
+const dateValue = ref("2024-04-03");
+const toggleSwitchChecked = ref(false);
+const longTextValue = ref("long text \n test");
 /*======Fields:end=====*/
 
 /*======PaginateList:start=====*/
 interface DisplayItem {
-  id: number
-  name_en: string
+  id: number;
+  name_en: string;
 }
 
 const items = ref<DisplayItem[]>([
-  { id: 1, name_en: 'coffee' },
-  { id: 2, name_en: 'espresso' },
-  { id: 3, name_en: 'cappuccino' },
-  { id: 4, name_en: 'mocha' },
-  { id: 5, name_en: 'tea' },
-  { id: 6, name_en: 'sandwich' },
-  { id: 7, name_en: 'hotdog' },
-  { id: 8, name_en: 'omelette' },
-  { id: 9, name_en: 'salad' },
-  { id: 10, name_en: 'curry' }
-])
+  { id: 1, name_en: "coffee" },
+  { id: 2, name_en: "espresso" },
+  { id: 3, name_en: "cappuccino" },
+  { id: 4, name_en: "mocha" },
+  { id: 5, name_en: "tea" },
+  { id: 6, name_en: "sandwich" },
+  { id: 7, name_en: "hotdog" },
+  { id: 8, name_en: "omelette" },
+  { id: 9, name_en: "salad" },
+  { id: 10, name_en: "curry" },
+]);
 
-const displayItems = ref<DisplayItem[]>([])
+const displayItems = ref<DisplayItem[]>([]);
 
 const getDispItems = (dispArray: DisplayItem[]) => {
-  displayItems.value = dispArray
-}
+  displayItems.value = dispArray;
+};
 /*======PaginateList:end=====*/
 
 /*======NavBar:start======*/
-const navBarVisible = ref(false)
+const navBarVisible = ref(false);
 const showNavBar = () => {
-  navBarVisible.value = true
-}
+  navBarVisible.value = true;
+};
 const closeNavBar = () => {
-  navBarVisible.value = false
-}
+  navBarVisible.value = false;
+};
 /*======NavBar:end======*/
 
 /*======Modal:start=====*/
-const isModalVisible = ref(false)
+const isModalVisible = ref(false);
 
 const toggleModal = () => {
-  isModalVisible.value = !isModalVisible.value
-}
+  isModalVisible.value = !isModalVisible.value;
+};
 
 const closeModal = () => {
-  isModalVisible.value = false
-}
+  isModalVisible.value = false;
+};
 
 /*=======Modal:end======*/
 
 /*======DataTable:start=====*/
 const tableItems = ref([
   {
-    date: '2024-01-01',
-    title: 'Title (1)',
-    content: 'Content 1',
-    author: 'Author 1'
+    date: "2024-01-01",
+    title: "Title (1)",
+    content: "Content 1",
+    author: "Author 1",
   },
   {
-    date: '2024-01-02',
-    title: 'Title 2',
-    content: 'Content 2',
-    author: 'Author 2'
+    date: "2024-01-02",
+    title: "Title 2",
+    content: "Content 2",
+    author: "Author 2",
   },
   {
-    date: '2024-01-03',
-    title: 'Title 3',
-    content: 'Content 3',
-    author: 'Author 3'
+    date: "2024-01-03",
+    title: "Title 3",
+    content: "Content 3",
+    author: "Author 3",
   },
   {
-    date: '2024-01-04',
-    title: 'Title 4',
-    content: 'Content 4',
-    author: 'Author 4'
+    date: "2024-01-04",
+    title: "Title 4",
+    content: "Content 4",
+    author: "Author 4",
   },
   {
-    date: '2024-01-05',
-    title: 'Title 5',
-    content: 'Content 5',
-    author: 'Author 5'
-  }
-])
-const targetData = ref([])
+    date: "2024-01-05",
+    title: "Title 5",
+    content: "Content 5",
+    author: "Author 5",
+  },
+]);
+const targetData = ref([]);
 
 const todos = ref([
-  { id: '1', title: 'Todo #1', value: 1, href: '#' },
-  { id: '2', title: 'Todo #2', value: 2, checked: true }
-])
+  { id: "1", title: "Todo #1", value: 1, href: "#" },
+  { id: "2", title: "Todo #2", value: 2, checked: true },
+]);
 /*======DataTable:end=====*/
+
+/*======EditableTable:start=====*/
+const editableColumns: Column[] = [
+  { key: "date", label: "Date", type: "date" },
+  { key: "title", label: "Title" },
+  { key: "price", label: "Price", type: "number" },
+  { key: "memo", label: "Memo", type: "textarea" },
+];
+const editableRows = ref<Row[]>([
+  { date: "2024-01-01", title: "Title 1", price: 1000, memo: "Memo 1" },
+  { date: "2024-01-02", title: "Title 2", price: 2500, memo: "" },
+]);
+/*======EditableTable:end=====*/
 
 /*======EventCalendar:start=====*/
 interface CalendarEvent {
-  name: string
-  start: string
-  end: string
-  color: string
-  row?: number
+  name: string;
+  start: string;
+  end: string;
+  color: string;
+  row?: number;
 }
 const events: CalendarEvent[] = [
   {
-    name: 'ミーティング',
-    start: '2025-10-01',
-    end: '2025-10-01',
-    color: 'blue'
+    name: "ミーティング",
+    start: "2025-10-01",
+    end: "2025-10-01",
+    color: "blue",
   },
   {
-    name: 'イベント',
-    start: '2025-10-02',
-    end: '2025-10-03',
-    color: 'limegreen'
+    name: "イベント",
+    start: "2025-10-02",
+    end: "2025-10-03",
+    color: "limegreen",
   },
   {
-    name: '会議',
-    start: '2025-10-06',
-    end: '2025-10-06',
-    color: 'deepskyblue'
+    name: "会議",
+    start: "2025-10-06",
+    end: "2025-10-06",
+    color: "deepskyblue",
   },
-  { name: '有給', start: '2025-10-08', end: '2025-10-08', color: 'dimgray' },
-  { name: '海外旅行', start: '2025-10-08', end: '2025-10-12', color: 'navy' },
-  { name: '誕生日', start: '2025-10-16', end: '2025-10-16', color: 'orange' },
+  { name: "有給", start: "2025-10-08", end: "2025-10-08", color: "dimgray" },
+  { name: "海外旅行", start: "2025-10-08", end: "2025-10-12", color: "navy" },
+  { name: "誕生日", start: "2025-10-16", end: "2025-10-16", color: "orange" },
   {
-    name: 'イベント',
-    start: '2025-10-12',
-    end: '2025-10-15',
-    color: 'limegreen'
+    name: "イベント",
+    start: "2025-10-12",
+    end: "2025-10-15",
+    color: "limegreen",
   },
-  { name: '出張', start: '2025-10-12', end: '2025-10-13', color: 'teal' },
-  { name: '客先訪問', start: '2025-10-14', end: '2025-10-14', color: 'red' },
+  { name: "出張", start: "2025-10-12", end: "2025-10-13", color: "teal" },
+  { name: "客先訪問", start: "2025-10-14", end: "2025-10-14", color: "red" },
   {
-    name: 'パーティ',
-    start: '2025-10-15',
-    end: '2025-10-15',
-    color: 'royalblue'
-  },
-  {
-    name: 'ミーティング',
-    start: '2025-10-18',
-    end: '2025-10-19',
-    color: 'blue'
+    name: "パーティ",
+    start: "2025-10-15",
+    end: "2025-10-15",
+    color: "royalblue",
   },
   {
-    name: 'イベント',
-    start: '2025-10-21',
-    end: '2025-10-21',
-    color: 'limegreen'
-  },
-  { name: '有給2', start: '2025-10-20', end: '2025-10-20', color: 'dimgray' },
-  {
-    name: 'イベント',
-    start: '2025-10-25',
-    end: '2025-10-28',
-    color: 'limegreen'
+    name: "ミーティング",
+    start: "2025-10-18",
+    end: "2025-10-19",
+    color: "blue",
   },
   {
-    name: '会議2',
-    start: '2025-10-21',
-    end: '2025-10-21',
-    color: 'deepskyblue'
+    name: "イベント",
+    start: "2025-10-21",
+    end: "2025-10-21",
+    color: "limegreen",
   },
-  { name: '旅行', start: '2025-10-23', end: '2025-10-24', color: 'navy' },
+  { name: "有給2", start: "2025-10-20", end: "2025-10-20", color: "dimgray" },
   {
-    name: 'ミーティング',
-    start: '2025-10-28',
-    end: '2025-10-28',
-    color: 'blue'
+    name: "イベント",
+    start: "2025-10-25",
+    end: "2025-10-28",
+    color: "limegreen",
   },
   {
-    name: '会議3',
-    start: '2025-10-12',
-    end: '2025-10-12',
-    color: 'deepskyblue'
+    name: "会議2",
+    start: "2025-10-21",
+    end: "2025-10-21",
+    color: "deepskyblue",
   },
-  { name: '誕生日', start: '2025-10-30', end: '2025-10-30', color: 'orange' }
-]
-const selectedEvent = ref<CalendarEvent | null>(null)
+  { name: "旅行", start: "2025-10-23", end: "2025-10-24", color: "navy" },
+  {
+    name: "ミーティング",
+    start: "2025-10-28",
+    end: "2025-10-28",
+    color: "blue",
+  },
+  {
+    name: "会議3",
+    start: "2025-10-12",
+    end: "2025-10-12",
+    color: "deepskyblue",
+  },
+  { name: "誕生日", start: "2025-10-30", end: "2025-10-30", color: "orange" },
+];
+const selectedEvent = ref<CalendarEvent | null>(null);
 /*======EventCalendar:end=====*/
 
 /*======TreeList:start=====*/
-// テンプレートに 'https://' を直書きすると Vue Language Tools 3.3.13 が誤変換するため script 側で定義
+
 const treeListItems = [
   {
-    id: '1',
-    title: 'Grandparent #1',
-    href: 'https://example.com/grandparent',
+    id: "1",
+    title: "Grandparent #1",
+    href: "https://example.com/grandparent",
     parents: [
       {
-        id: '1',
-        title: 'Parent #1',
-        href: 'https://example.com/parent',
+        id: "1",
+        title: "Parent #1",
+        href: "https://example.com/parent",
         children: [
           {
-            id: '1',
-            title: 'Child #1',
-            href: 'https://example.com/child',
+            id: "1",
+            title: "Child #1",
+            href: "https://example.com/child",
             items: [
-              { id: '1', title: 'Item #1', href: 'https://example.com/item1' },
-              { id: '2', title: 'Item #2', href: 'https://example.com/item2' }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-]
+              { id: "1", title: "Item #1", href: "https://example.com/item1" },
+              { id: "2", title: "Item #2", href: "https://example.com/item2" },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
 /*======TreeList:end=====*/
 </script>
 
@@ -309,7 +356,16 @@ const treeListItems = [
     <PageTitle>RevueKitz</PageTitle>
     <TabPanel
       style="height: 100vh"
-      :tabs="['buttons', 'displays', 'fields', 'icons', 'layouts', 'lists', 'tables', 'calendars']"
+      :tabs="[
+        'buttons',
+        'displays',
+        'fields',
+        'icons',
+        'layouts',
+        'lists',
+        'tables',
+        'calendars',
+      ]"
     >
       <template v-slot:content0>
         <section>
@@ -389,9 +445,48 @@ const treeListItems = [
           </div>
         </section>
         <section>
+          <h3>CodeSnippet</h3>
+          <div style="margin-top: 15px; margin-bottom: 15px">
+            <CodeSnippet
+              id="codeSnippetId"
+              class="code-snippet-class"
+              lang="bash"
+              code="npm install revuekitz"
+              @copied="onCodeCopied"
+              @error="onCodeCopyError"
+            />
+            <CodeSnippet
+              lang="css"
+              :code="codeSnippetCss"
+              @copied="onCodeCopied"
+              @error="onCodeCopyError"
+            />
+            <CodeSnippet
+              lang="text"
+              :code="codeSnippetLongText"
+              wrap
+              @copied="onCodeCopied"
+              @error="onCodeCopyError"
+            />
+            <CodeSnippet
+              lang="bash"
+              code="npm run dev"
+              :headerStyle="{ color: '#fff', backgroundColor: '#1e293b' }"
+              :bodyStyle="{ color: '#e2e8f0', backgroundColor: '#0f172a' }"
+              @copied="onCodeCopied"
+              @error="onCodeCopyError"
+            />
+            <p v-if="codeSnippetMessage">{{ codeSnippetMessage }}</p>
+          </div>
+        </section>
+        <section>
           <h3>CustomMessage</h3>
           <div style="margin-top: 15px; margin-bottom: 15px">
-            <CustomMessage message="infoメッセージ" mode="info" :duration="3000" />
+            <CustomMessage
+              message="infoメッセージ"
+              mode="info"
+              :duration="3000"
+            />
             <CustomMessage message="warningメッセージ" mode="warning" />
             <CustomMessage message="Errorメッセージ" mode="error" />
           </div>
@@ -399,10 +494,37 @@ const treeListItems = [
         <section>
           <h2>LoadingLoader</h2>
           <div>
-            <small>It shows up during theloading state when mounting.</small>
+            <small
+              >Without `show`, it is displayed until the page `load`
+              event.</small
+            >
             <LoadingLoader>
               <div class="loading_text">LoadingLoader</div>
             </LoadingLoader>
+            <div style="margin-top: 8px">
+              <small>With `show`, the parent controls it.</small>
+              <BasicButton type="button" @click="startLoading"
+                >Show for 2 seconds</BasicButton
+              >
+              <LoadingLoader :show="isLoading">
+                <div class="loading_text">Loading...</div>
+              </LoadingLoader>
+            </div>
+            <div style="margin-top: 8px">
+              <small
+                >With `delay`, it is shown only if loading takes longer than the
+                delay.</small
+              >
+              <BasicButton type="button" @click="startDelayedLoading(200)">
+                Finish in 0.2 seconds (delay 300ms: not shown)
+              </BasicButton>
+              <BasicButton type="button" @click="startDelayedLoading(2000)">
+                Finish in 2 seconds (delay 300ms: shown)
+              </BasicButton>
+              <LoadingLoader :show="isDelayedLoading" :delay="300">
+                <div class="loading_text">Loading... (delay 300ms)</div>
+              </LoadingLoader>
+            </div>
           </div>
         </section>
         <section>
@@ -423,7 +545,11 @@ const treeListItems = [
         <section>
           <h2>page title</h2>
           <div>
-            <PageTitle id="pegeTitleId" class="page-title-class" :style="'color: blue;'">
+            <PageTitle
+              id="pegeTitleId"
+              class="page-title-class"
+              :style="'color: blue;'"
+            >
               page title
             </PageTitle>
           </div>
@@ -613,7 +739,9 @@ const treeListItems = [
           </div>
           <div>{{ radioCheckedItem }}</div>
           <hr />
-          <h4 class="mt-2">Pattern 2: { text, value } items (label and value differ)</h4>
+          <h4 class="mt-2">
+            Pattern 2: { text, value } items (label and value differ)
+          </h4>
           <div>items: { text, value }[]</div>
           <div>
             <RadioField
@@ -696,9 +824,17 @@ const treeListItems = [
         <section>
           <h2>Img Icon</h2>
           <small
-            >"The icon size can be either '128', '64', '32', or '18'. The default is '64'."</small
+            >"The icon size can be either '128', '64', '32', or '18'. The
+            default is '64'."</small
           >
-          <div style="display: flex; height: 100px; margin-top: 15px; margin-bottom: 20px">
+          <div
+            style="
+              display: flex;
+              height: 100px;
+              margin-top: 15px;
+              margin-bottom: 20px;
+            "
+          >
             <ImgIcon
               id="imgIconId"
               class="img-icon-class"
@@ -712,7 +848,8 @@ const treeListItems = [
         <section>
           <h2>Svg Icon</h2>
           <small
-            >"The icon size can be either '128', '64', '32', or '18'. The default is '64'."</small
+            >"The icon size can be either '128', '64', '32', or '18'. The
+            default is '64'."</small
           >
           <div>
             <SvgIcon
@@ -739,7 +876,9 @@ const treeListItems = [
         </section>
         <section>
           <h3>LayoutWrapper</h3>
-          <LayoutWrapper style="border: 1px solid black"> LayoutWrapper Area </LayoutWrapper>
+          <LayoutWrapper style="border: 1px solid black">
+            LayoutWrapper Area
+          </LayoutWrapper>
         </section>
 
         <section>
@@ -762,7 +901,11 @@ const treeListItems = [
           </div>
           <div>
             <NavBar :isVisible="navBarVisible" @close="closeNavBar">
-              <NavBarItem to="/TEST" :icon="mdiInformationOutline" linkName="question" />
+              <NavBarItem
+                to="/TEST"
+                :icon="mdiInformationOutline"
+                linkName="question"
+              />
             </NavBar>
           </div>
         </section>
@@ -778,7 +921,7 @@ const treeListItems = [
               :styleReset="false"
               :lists="[
                 { title: 'リスト1', items: ['aaa', 'bbb', 'ccc'] },
-                { title: 'リスト2', items: ['aaa', 'bbb', 'ccc'] }
+                { title: 'リスト2', items: ['aaa', 'bbb', 'ccc'] },
               ]"
             />
           </div>
@@ -793,7 +936,7 @@ const treeListItems = [
               :styleReset="false"
               :items="[
                 { id: '1', title: 'Custom Item #1', value: 1, href: '#' },
-                { id: '2', title: 'Custom Item #2', value: 2 }
+                { id: '2', title: 'Custom Item #2', value: 2 },
               ]"
               @update:value="(value: Item) => console.log(value)"
             />
@@ -818,7 +961,7 @@ const treeListItems = [
             :items="[
               { href: '/', name: 'home' },
               { href: '/about', name: 'about' },
-              { name: 'current page' }
+              { name: 'current page' },
             ]"
             id="breadcrumbListId"
             class="breadcrumb-list-class"
@@ -875,6 +1018,11 @@ const treeListItems = [
               :columnWidths="['200px', '200px', 'auto']"
             />{{ targetData }}
           </div>
+          <h3>EditableTable</h3>
+          <div style="margin-top: 15px; margin-bottom: 15px">
+            <EditableTable :columns="editableColumns" v-model="editableRows" />
+            {{ editableRows }}
+          </div>
         </section>
       </template>
       <template v-slot:content7>
@@ -883,7 +1031,8 @@ const treeListItems = [
           <div>
             <h3>選択中のイベント:</h3>
             <div v-if="selectedEvent">
-              {{ selectedEvent.name }} ({{ selectedEvent.start }} - {{ selectedEvent.end }})
+              {{ selectedEvent.name }} ({{ selectedEvent.start }} -
+              {{ selectedEvent.end }})
             </div>
             <div v-else>まだイベントが選択されていません</div>
 

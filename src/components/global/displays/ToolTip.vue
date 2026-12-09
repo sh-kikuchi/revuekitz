@@ -46,7 +46,7 @@ const tooltipPositionClass = computed(() => {
   cursor: pointer;
 }
 
-/* 共通 */
+/* common */
 .revuekitz-tool-tip-child {
   position: absolute;
   padding: 5px;
@@ -57,7 +57,7 @@ const tooltipPositionClass = computed(() => {
   white-space: nowrap;
 }
 
-/* 位置別クラス */
+/* classes for each position */
 .tooltip-top {
   bottom: 100%;
   left: 50%;

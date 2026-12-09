@@ -54,6 +54,7 @@ import { BasicButton } from 'revuekitz'
 - [PageTitle](https://sh-revue.net/documents/revuekitz/206_page_title)
 - [TabPanel](https://sh-revue.net/documents/revuekitz/207_tab_panel)
 - [ToolTip](https://sh-revue.net/documents/revuekitz/208_tool_tip)
+- [CodeSnippet](https://sh-revue.net/documents/revuekitz/209_code_snippet)
 
 #### Fields
 
@@ -98,6 +99,7 @@ import { BasicButton } from 'revuekitz'
 #### Tables
 
 - [DataTable](https://sh-revue.net/documents/revuekitz/701_data_table)
+- [EditableTable](https://sh-revue.net/documents/revuekitz/702_editable_table)
 
 #### Calendars
 
@@ -105,27 +107,69 @@ import { BasicButton } from 'revuekitz'
 
 ### 5. Release Note
 
-#### # Updates in v1.4.5
+#### # Updates in v1.5.0
 
-<small>Released on 2026-11-14</small>
+<small>Released on 2026-12-09</small>
 
-##### DataTable (Fix)
+##### CodeSnippet (New)
 
-- **Security:** Cell values are now HTML-escaped before rendering. Previously, a value such as `<img src=x onerror="...">` was rendered as HTML, which could run scripts when the table showed user-supplied data. The search highlight is escaped as well.
-  **セキュリティ：** セルの値をHTMLエスケープしてから描画するようにしました。これまでは`<img src=x onerror="...">`のような値がHTMLとして描画され、ユーザー入力のデータを表示した場合にスクリプトが実行されるおそれがありました。検索時のハイライト部分もエスケープされます。
+- New component that shows a code block with a language label and a copy button. It emits `copied` with the copied text, or `error` when copying fails. Use `wrap` to wrap long lines, and `headerStyle` / `bodyStyle` to style the header and the code area.
+  言語ラベルとコピーボタン付きでコードを表示するコンポーネントを追加しました。コピーに成功すると`copied`（コピーした文字列）、失敗すると`error`を送ります。`wrap`を指定すると長い行を折り返します。`headerStyle` / `bodyStyle`でヘッダーとコード部分のスタイルを指定できます。
 
-- Fixed an error when a cell value is `null` or `undefined`. These values (and booleans) are now shown as empty cells.
-  セルの値が`null`や`undefined`のときにエラーになる不具合を修正しました。これらの値（および真偽値）は空のセルとして表示されます。
+##### EditableTable (New)
 
-##### CheckBoxField (Fix)
+- New table whose cells can be edited directly. Rows can be added and removed, and the row data is bound with `v-model`. Each cell uses a RevueKitz field (TextField / NumberField / DateField / MultiLineField) according to the column `type`. The `EditableTableColumn` and `EditableTableRow` types are exported.
+  セルを直接編集できるテーブルを追加しました。行の追加・削除ができ、行のデータは`v-model`でつながります。各セルには列の`type`に応じて RevueKitz の Field（TextField / NumberField / DateField / MultiLineField）が使われます。型`EditableTableColumn`・`EditableTableRow`もexportしています。
 
-- When `item` is not set, `update:modelValue` now emits `''` instead of `undefined` on check.
-  `item`未指定でチェックしたとき、`update:modelValue`が`undefined`ではなく`''`を送るようにしました。
+##### NumberField (Fix)
+
+- `update:modelValue` now emits a number instead of a string. When the field is cleared, it emits `''`.
+  `update:modelValue`が文字列ではなく数値を送るようにしました。空欄にしたときは`''`を送ります。
+
+- `modelValue` now accepts `''` to represent an empty field, without a type warning.
+  `modelValue`に`''`（空欄）を渡せるようにしました。型の警告は出ません。
+
+- **Behavior change:** The value is now updated while typing. Previously it was updated only when the field lost focus.
+  **動作の変更：** 入力するたびに値が更新されるようになりました。これまでは入力欄からフォーカスが外れたときだけ更新されていました。
+
+##### MultiLineField (Change)
+
+- Extra attributes such as `aria-label` and `data-*` are now passed to the `<textarea>` instead of the wrapper `<div>`.
+  `aria-label`や`data-*`などの属性が、外側の`<div>`ではなく`<textarea>`に付くようになりました。
+
+##### SelectField (Fix)
+
+- Fixed `isReadonly` not preventing the selection from changing. The selection now stays as it is, and `update:modelValue` is not emitted.
+  `isReadonly`を指定しても選択を変更できてしまう不具合を修正しました。選択はそのまま変わらず、`update:modelValue`も送られません。
+
+##### CustomMessage (Fix)
+
+- Fixed the auto-hide timer (`duration`) being left running after the component was removed. The timer is now cleared on unmount.
+  `duration`による自動非表示のタイマーが、コンポーネントが外れたあとも残っていた不具合を修正しました。アンマウント時にタイマーを止めます。
+
+##### SelectField / AccordionMenu (Change)
+
+- **Behavior change:** The default texts are now in English. SelectField shows `Please select` instead of `選択してください`, and the AccordionMenu sample titles are `List 1` / `List 2`. To keep the previous text, set `initText="選択してください"` on SelectField.
+  **動作の変更：** 初期値の文字を英語にしました。SelectFieldは`選択してください`ではなく`Please select`を表示し、AccordionMenuのサンプルのタイトルは`List 1` / `List 2`になります。以前の表示のままにしたい場合は、SelectFieldに`initText="選択してください"`を指定してください。
+
+##### LoadingLoader (Change)
+
+- Added the `show` prop so the parent can control when the overlay is displayed (for example, while an API request is running).
+  `show`を追加し、オーバーレイの表示・非表示を親から切り替えられるようにしました（API通信中だけ表示する、など）。
+
+- Added the `delay` prop (milliseconds). The overlay appears only if loading is still in progress after this time, which prevents flicker on quick operations.
+  `delay`（ミリ秒）を追加しました。指定した時間が過ぎてもまだ読み込み中のときだけ表示するので、すぐ終わる処理でのちらつきを防げます。
+
+- **Behavior change:** Without `show`, the overlay now stays until the page `load` event. Previously it disappeared almost immediately after mounting, so it was rarely visible.
+  **動作の変更：** `show`を指定しない場合、ページの`load`イベントまで表示するようになりました。これまではマウント直後にほぼ一瞬で消えていたため、ほとんど表示されていませんでした。
+
+- The overlay now fades in and out.
+  表示・非表示がフェードで切り替わるようになりました。
 
 ##### Internal / 内部の変更
 
-- Fixed TypeScript type errors in several components (no behavior change).
-  いくつかのコンポーネントの型エラーを修正しました（動作の変更はありません）。
+- Added tests so that line, statement, branch and function coverage of all components is 100%. `npm run test:coverage` shows the coverage and fails if it drops below 100%.
+  全コンポーネントの行・文・分岐・関数のカバレッジが100%になるようテストを追加しました。`npm run test:coverage`でカバレッジを表示し、100%を下回ると失敗します。
 
-- Moved the build and test tooling to Vite 8 / Vitest 4 (Vite+), and replaced ESLint with Oxlint and Oxfmt. This does not affect how the library is used.
-  ビルド・テスト環境をVite 8 / Vitest 4（Vite+）に移行し、ESLintをOxlint・Oxfmtに置き換えました。ライブラリの使い方に影響はありません。
+- Removed unused code in FileDnd and DataTable (no behavior change).
+  FileDndとDataTableの使われていないコードを削除しました（動作の変更はありません）。

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 const props = defineProps({
   id: {
     type: String,
@@ -35,6 +35,14 @@ const bindingClass = computed(() => {
   return `revuekitz-custom-message ${props.class} `
 })
 
+// Auto-hide after duration (the timer is cleared when the component is unmounted)
+let timer: ReturnType<typeof setTimeout> | undefined
+const startFadeOutTimer = () => {
+  timer = setTimeout(() => {
+    visible.value = false
+  }, props.duration)
+}
+
 //mounted
 onMounted(() => {
   visible.value = true
@@ -42,13 +50,7 @@ onMounted(() => {
   startFadeOutTimer()
 })
 
-// Auto-hide after duration, with cleanup
-const startFadeOutTimer = () => {
-  const timer = setTimeout(() => {
-    visible.value = false
-  }, props.duration)
-  return () => clearTimeout(timer)
-}
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 <template>
   <div :class="[bindingClass, props.mode, visible ? '' : 'fade-out']">

@@ -31,7 +31,7 @@ const props = defineProps({
   },
   initText: {
     type: String,
-    default: '選択してください'
+    default: 'Please select'
   },
   modelValue: {
     type: String,
@@ -90,7 +90,7 @@ const selectedItem = ref(props.modelValue)
     :style="props.style"
     :required="props.isRequired"
     :disabled="props.isDisabled"
-    v-model="selectedItem"
+    :value="selectedItem"
     @change="updateValue"
   >
     <option v-if="selectedItem === ''" disabled value="">{{ initText }}</option>

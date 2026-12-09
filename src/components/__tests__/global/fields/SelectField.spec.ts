@@ -23,7 +23,7 @@ describe('SelectField', () => {
 
     // Check if default option is rendered
     const defaultOption = selectElement.find('option')
-    expect(defaultOption.text()).toBe('選択してください')
+    expect(defaultOption.text()).toBe('Please select')
     expect(defaultOption.attributes('value')).toBe('')
 
     // Check if options are rendered correctly
@@ -59,5 +59,29 @@ describe('SelectField', () => {
     // Check if update:modelValue event is emitted with correct value
     expect(wrapper.emitted('update:modelValue')).toBeTruthy()
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['B'])
+  })
+})
+
+describe('SelectField (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(SelectField, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-select-field').exists()).toBe(false)
+  })
+})
+
+describe('SelectField (readonly)', () => {
+  it('keeps the current value and does not emit when readonly', async () => {
+    const wrapper = mount(SelectField, { props: { modelValue: 'A', isReadonly: true } })
+
+    const select = wrapper.find('select')
+    ;(select.element as HTMLSelectElement).value = 'B'
+    await select.trigger('change')
+
+    expect((select.element as HTMLSelectElement).value).toBe('A')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
 })

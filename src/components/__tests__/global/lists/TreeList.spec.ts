@@ -68,3 +68,14 @@ describe('TreeList', () => {
     // Additional checks for other items, attributes, and structure can be added as needed
   })
 })
+
+describe('TreeList (styleReset)', () => {
+  it('uses only the given class when styleReset is true', () => {
+    const wrapper = mount(TreeList, {
+      props: { class: 'reset-class', styleReset: true }
+    })
+
+    expect(wrapper.find('.reset-class').exists()).toBe(true)
+    expect(wrapper.find('.revuekitz-tree-list').exists()).toBe(false)
+  })
+})

@@ -104,3 +104,25 @@ describe('EventCalendar', () => {
     expect(backToCurrent).toBe(currentMonth)
   })
 })
+
+describe('EventCalendar (overlapping events)', () => {
+  it('moves an overlapping event to the next row', () => {
+    const events = [
+      { name: 'A', start: '2025-11-03', end: '2025-11-05', color: 'red' },
+      { name: 'B', start: '2025-11-04', end: '2025-11-06', color: 'blue' },
+      { name: 'C', start: '2025-11-08', end: '2025-11-08', color: 'green' }
+    ]
+    const wrapper = mount(EventCalendar, { props: { events, modelValue: null } })
+
+    const top = (name: string) => {
+      const bar = wrapper
+        .findAll('.revuekitz-event-calendar-event')
+        .find((e) => e.text().includes(name))
+      return parseFloat(/top: ([0-9.]+)px/.exec(bar?.attributes('style') ?? '')?.[1] ?? 'NaN')
+    }
+
+    expect(top('B')).toBeGreaterThan(top('A'))
+    // C does not overlap A, so it stays in the same row as A
+    expect(top('C')).toBe(top('A'))
+  })
+})
