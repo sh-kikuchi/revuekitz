@@ -135,3 +135,18 @@ describe('PaginateList (more cases)', () => {
     expect(wrapper.emitted('handleAction')).toBeUndefined()
   })
 })
+
+describe('PaginateList (items changed after mount)', () => {
+  it('moves to the last page when the current page no longer exists', async () => {
+    const items = Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }))
+    const wrapper = mount(PaginateList, { props: { items, steps: 3 } })
+    await nextTick()
+    await wrapper.findAll('li')[4]!.trigger('click') // page 4
+
+    await wrapper.setProps({ items: items.slice(0, 5) })
+
+    expect(wrapper.find('.revuekitz-paginate-list-current-position').text()).toBe('2')
+    expect(wrapper.emitted('changePage')?.at(-1)).toEqual([2])
+    expect(wrapper.emitted('handleAction')?.at(-1)?.[0]).toEqual(items.slice(3, 5))
+  })
+})
