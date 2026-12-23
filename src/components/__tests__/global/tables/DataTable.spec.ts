@@ -157,3 +157,75 @@ describe('DataTable.vue (sort and selection)', () => {
     expect(table.classes()).not.toContain('default-width')
   })
 })
+
+describe('DataTable.vue (search, sort and selection across pages)', () => {
+  const items = [{ name: 'c' }, { name: 'a' }, { name: 'd' }, { name: 'b' }, { name: 'a' }]
+  const mountPaged = async (props: Record<string, unknown> = {}) => {
+    const wrapper = mount(DataTable, {
+      props: { items, headers: ['name'], steps: 2, selectable: false, ...props }
+    })
+    await nextTick()
+    return wrapper
+  }
+  const names = (wrapper: ReturnType<typeof mount>) =>
+    wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').at(-1)!.text())
+  const search = (wrapper: ReturnType<typeof mount>, word: string) =>
+    wrapper.find('.revuekitz-data-table-textfield-area input').setValue(word)
+
+  it('shows all rows when paginationMode is false', async () => {
+    const wrapper = await mountPaged({ paginationMode: false })
+
+    expect(names(wrapper)).toEqual(['c', 'a', 'd', 'b', 'a'])
+  })
+
+  it('finds rows on other pages and returns to the first page', async () => {
+    const wrapper = await mountPaged()
+    await wrapper.find('#next').trigger('click')
+    expect(names(wrapper)).toEqual(['d', 'b'])
+
+    await search(wrapper, 'c')
+    await nextTick()
+    expect(names(wrapper)).toEqual(['c'])
+    expect(wrapper.findAll('.pagination-area li')).toHaveLength(3) // prev + 1 + next
+
+    await search(wrapper, 'none')
+    expect(names(wrapper)).toEqual([])
+  })
+
+  it('sorts all pages without changing the original items', async () => {
+    const wrapper = await mountPaged()
+
+    await wrapper.find('.sort-btn').trigger('click')
+    expect(names(wrapper)).toEqual(['a', 'a'])
+    await wrapper.find('#next').trigger('click')
+    expect(names(wrapper)).toEqual(['b', 'c'])
+    expect(items.map((i) => i.name)).toEqual(['c', 'a', 'd', 'b', 'a'])
+  })
+
+  it('shows items that are loaded after mount', async () => {
+    const wrapper = await mountPaged({ items: [] })
+    await wrapper.setProps({ items })
+
+    expect(names(wrapper)).toEqual(['c', 'a'])
+    expect(wrapper.findAll('.pagination-area li')).toHaveLength(5) // prev + 3 pages + next
+  })
+
+  it('selects only the displayed page and keeps the selection of other pages', async () => {
+    const wrapper = await mountPaged({ selectable: true })
+    const selectAll = () => wrapper.find('thead input[type="checkbox"]')
+    const checked = () =>
+      wrapper
+        .findAll('tbody input[type="checkbox"]')
+        .map((c) => (c.element as HTMLInputElement).checked)
+
+    await selectAll().setValue(true)
+    expect(checked()).toEqual([true, true])
+
+    await wrapper.find('#next').trigger('click')
+    expect(checked()).toEqual([false, false])
+    expect((selectAll().element as HTMLInputElement).checked).toBe(false)
+
+    await selectAll().setValue(true)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toEqual(items.slice(0, 4))
+  })
+})

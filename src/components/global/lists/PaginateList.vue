@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, type Ref, computed, onMounted } from 'vue'
+import { ref, type Ref, computed, onMounted, watch } from 'vue'
 
 const props = defineProps({
   id: {
@@ -37,6 +37,7 @@ const pagination = () => {
       : Math.floor(props.items.length / steps) + 1
   first.value = (page.value - 1) * steps
   last.value = page.value * steps
+  emits('changePage', page.value)
 
   return getArrayRange(first.value, last.value, page.value)
 }
@@ -58,7 +59,7 @@ const pushNumper = (num: number) => {
   pagination()
 }
 
-const emits = defineEmits(['handleAction'])
+const emits = defineEmits(['handleAction', 'changePage'])
 const getPageClass = (pageNumber: number) => {
   return pageNumber === page.value ? 'revuekitz-paginate-list-current-position' : ''
 }
@@ -87,6 +88,13 @@ const bindingClass = computed(() => {
 })
 
 onMounted(() => {
+  pagination()
+})
+
+// recalculate the pages when the number of items changes (e.g. items loaded after mount)
+watch([() => props.items.length, () => props.steps], () => {
+  const lastPage = Math.max(1, Math.ceil(props.items.length / Number(props.steps)))
+  page.value = Math.min(page.value, lastPage)
   pagination()
 })
 </script>

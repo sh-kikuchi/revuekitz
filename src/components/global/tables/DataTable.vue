@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed, type PropType } from 'vue'
+import { ref, shallowRef, reactive, computed, type PropType } from 'vue'
 import PaginateList from '../lists/PaginateList.vue'
 import TextField from '../fields/TextField.vue'
 import CheckBoxField from '../fields/CheckBoxField.vue'
@@ -7,17 +7,11 @@ import CheckBoxField from '../fields/CheckBoxField.vue'
 type State = {
   message: string
   search: string
-  items: Array<object>
-  selectedItems: Array<object>
-  allSelected: boolean
 }
 
 const state = reactive<State>({
   message: 'Search/Filter In TabPanelle',
-  search: '',
-  items: [],
-  selectedItems: [],
-  allSelected: false
+  search: ''
 })
 
 const props = defineProps({
@@ -108,62 +102,71 @@ props.headers.forEach((header: any) => {
   sortTypes.value[header] = props.sortType as 'asc' | 'desc'
 })
 
+const activeSort = ref<{ column: string; order: 'asc' | 'desc' } | null>(null)
+
 const sortColumn = (columnName: string) => {
   const current = sortTypes.value[columnName] || props.sortType
   const next = current === 'asc' ? 'desc' : 'asc'
 
   sortTypes.value[columnName] = next
-
-  state.items.sort((a: any, b: any) => {
-    if (next === 'asc') {
-      return a[columnName] > b[columnName] ? 1 : -1
-    } else {
-      return a[columnName] < b[columnName] ? 1 : -1
-    }
-  })
+  activeSort.value = { column: columnName, order: next }
 }
 
-const searchItems = computed(() => {
+// search -> sort -> paginate, always starting from all items
+const searchedItems = computed(() => {
+  const items = props.items as object[]
   const searchWord = state.search.trim()
-  if (searchWord === '') return state.items
-  return state.items.filter((item) => {
-    const itemValues = Object.values(item)
-    return itemValues.some((value) => {
-      const stringValue = value === true || value === false ? String(value) : value
-      return (
-        stringValue !== null &&
-        stringValue !== undefined &&
-        String(stringValue).includes(searchWord)
-      )
-    })
+  if (searchWord === '') return items
+  return items.filter((item) =>
+    Object.values(item).some(
+      (value) => value !== null && value !== undefined && String(value).includes(searchWord)
+    )
+  )
+})
+
+const sortedItems = computed(() => {
+  if (!activeSort.value) return searchedItems.value
+  const { column, order } = activeSort.value
+  const direction = order === 'asc' ? 1 : -1
+
+  // copy before sorting so that the parent's array is not changed
+  return [...searchedItems.value].sort((a: any, b: any) => {
+    if (a[column] > b[column]) return direction
+    if (a[column] < b[column]) return -direction
+    return 0
   })
 })
+
+const page = ref(1)
+const displayedItems = computed(() => {
+  if (!props.paginationMode) return sortedItems.value
+  const steps = Number(props.steps)
+  return sortedItems.value.slice((page.value - 1) * steps, page.value * steps)
+})
+
 const emit = defineEmits(['update:modelValue'])
 
+const selectedItems = shallowRef<object[]>([])
+const allSelected = computed(
+  () =>
+    displayedItems.value.length > 0 &&
+    displayedItems.value.every((item) => selectedItems.value.includes(item))
+)
+
+const updateSelection = (items: object[]) => {
+  selectedItems.value = items
+  emit('update:modelValue', items)
+}
+
 const toggleItemSelection = (item: object, isSelected: boolean) => {
-  if (isSelected) {
-    state.selectedItems.push(item)
-  } else {
-    state.selectedItems = state.selectedItems.filter((i) => i !== item)
-  }
-
-  state.allSelected = state.selectedItems.length === state.items.length
-
-  emit('update:modelValue', state.selectedItems)
+  const others = selectedItems.value.filter((i) => i !== item)
+  updateSelection(isSelected ? [...others, item] : others)
 }
 
+// select / unselect the displayed rows; the selection on other pages is kept
 const toggleSelectAll = (isChecked: boolean) => {
-  state.allSelected = isChecked
-  if (isChecked) {
-    state.selectedItems = [...state.items]
-  } else {
-    state.selectedItems = []
-  }
-  emit('update:modelValue', state.selectedItems)
-}
-
-const getDispItems = (dispArray: []) => {
-  state.items = dispArray
+  const others = selectedItems.value.filter((i) => !displayedItems.value.includes(i))
+  updateSelection(isChecked ? [...others, ...displayedItems.value] : others)
 }
 </script>
 
@@ -206,7 +209,7 @@ const getDispItems = (dispArray: []) => {
           <th v-if="props.selectable">
             <CheckBoxField
               @change="toggleSelectAll(($event.target as HTMLInputElement).checked)"
-              :checked="state.allSelected"
+              :checked="allSelected"
             />
           </th>
           <th v-for="(header, headerIndex) in props.headers" :key="headerIndex">
@@ -218,10 +221,10 @@ const getDispItems = (dispArray: []) => {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(obj, index) in searchItems" :key="index">
+        <tr v-for="(obj, index) in displayedItems" :key="index">
           <td v-if="props.selectable">
             <CheckBoxField
-              :checked="state.allSelected || state.selectedItems.includes(obj)"
+              :checked="selectedItems.includes(obj)"
               @change="toggleItemSelection(obj, ($event.target as HTMLInputElement).checked)"
             />
           </td>
@@ -236,8 +239,9 @@ const getDispItems = (dispArray: []) => {
     </table>
     <div v-if="paginationMode" class="pagination-area">
       <PaginateList
-        @handleAction="getDispItems"
-        :items="props.items"
+        :key="state.search"
+        @changePage="page = $event"
+        :items="sortedItems"
         :steps="props.steps"
       ></PaginateList>
     </div>
